@@ -2,19 +2,20 @@
 
 **Čeština** | [English](README.en.md)
 
-Kompletní a ověřené nastavení notebooku **ASUS ROG Zephyrus G14 (2025) GA403WM** na Arch Linuxu:
-boot přes **systemd-boot + UKI**, kompozitor **niri** spouštěný přes **uwsm**, shell/panel
-**noctalia**, hybridní grafika **AMD + NVIDIA (RTX 5060, Blackwell)**, ASUS nástroje
-(asusctl, supergfxctl, keyd) a řada vyřešených problémů specifických pro tento model.
+Kompletní a ověřené nastavení notebooku **ASUS ROG Zephyrus G14 (2025) GA403WM**
+na Arch Linuxu: boot přes **systemd-boot + UKI**, kompozitor **niri** spouštěný
+přes **uwsm**, shell/panel **noctalia**, hybridní grafika **AMD + NVIDIA (RTX
+5060, Blackwell)**, ASUS nástroje (asusctl, supergfxctl, keyd) a řada vyřešených
+problémů specifických pro tento model.
 
-Repo neobsahuje žádná osobní data — místo nich jsou zástupné hodnoty (`<VAS-PARTUUID>`,
-`/home/USER`, …), které je potřeba nahradit.
+Repo neobsahuje žádná osobní data — místo nich jsou zástupné hodnoty
+(`<VAS-PARTUUID>`, `/home/USER`, …), které je potřeba nahradit.
 
-> Ověřeno 2026-11: jádro `linux` 7.3.6, `nvidia-open-dkms` 620.73, Mesa 26.3, niri 26.04,
-> noctalia 5.6, asusctl 6.5, supergfxctl 5.2.
+> Ověřeno 2026-11: jádro `linux` 7.3.6, `nvidia-open-dkms` 620.73, Mesa 26.3,
+> niri 26.04, noctalia 5.6, asusctl 6.5, supergfxctl 5.2.
 >
-> Komentáře a hlášky v konfiguracích a skriptech jsou anglicky (kvůli mezinárodnímu publiku),
-> dokumentace je v češtině i angličtině (`*.en.md`).
+> Komentáře a hlášky v konfiguracích a skriptech jsou anglicky (kvůli
+> mezinárodnímu publiku), dokumentace je v češtině i angličtině (`*.en.md`).
 
 ## Hardware
 
@@ -45,6 +46,8 @@ system/            soubory pro / (cesty zrcadlí umístění v systému)
   etc/keyd/default.conf                 CapsLock = Ctrl/Esc, F23 → Print
   etc/xdg/reflector/reflector.conf
   usr/local/bin/aura-key-watch.py       funkční klávesa AURA (Fn+F4)
+  usr/local/bin/home-trust              doma (MAC routeru) swaylock bez hesla
+  etc/home-trust.conf, etc/pam.d/swaylock   seznam důvěryhodných MAC + PAM pravidlo
   usr/local/sbin/nvidia-rtd3-rebind     workaround uspávání dGPU na jádře 7.3+
 dotfiles/          balíčky pro GNU stow (cíl = ~)
   niri/            config.kdl, noctalia.kdl (barvy), scripts/ (ASUS profily, denní režimy jasu)
@@ -61,8 +64,9 @@ docs/              podrobné návody a vyřešené problémy
 
 ## Rychlé použití
 
-> Nic se neinstaluje automaticky. Soubory v `system/` kopíruj ručně a vědomě — jsou
-> specifické pro GA403WM a některé (kamera off, Thunderbolt auto-authorize) jsou věcí vkusu.
+> Nic se neinstaluje automaticky. Soubory v `system/` kopíruj ručně a vědomě —
+> jsou specifické pro GA403WM a některé (kamera off, Thunderbolt auto-authorize)
+> jsou věcí vkusu.
 
 ### 1. Balíčky
 
@@ -85,8 +89,8 @@ sudo install -Dm644 system/etc/pacman.d/hooks/95-systemd-boot.hook /etc/pacman.d
 sudo mkinitcpio -P        # → Creating unified kernel image: '/boot/EFI/Linux/arch-linux.efi'
 ```
 
-systemd-boot najde UKI v `/boot/EFI/Linux/` sám, žádné `loader/entries/*.conf` nejsou potřeba.
-`default @saved` si pamatuje naposledy zvolenou položku.
+systemd-boot najde UKI v `/boot/EFI/Linux/` sám, žádné `loader/entries/*.conf`
+nejsou potřeba. `default @saved` si pamatuje naposledy zvolenou položku.
 
 **Parametry jádra** (`/etc/kernel/cmdline`):
 
@@ -96,8 +100,9 @@ systemd-boot najde UKI v `/boot/EFI/Linux/` sám, žádné `loader/entries/*.con
 | `amd_pstate=active` | EPP řízení frekvencí CPU |
 | `nvme_core.default_ps_max_latency_us=0` | vypne APST na NVMe (prevence zamrznutí disku) |
 
-**Kdy přegenerovat UKI (`sudo mkinitcpio -P`):** po každé změně `/etc/kernel/cmdline`
-a `/etc/mkinitcpio.conf*`. Aktualizace jádra/ovladačů to udělá pacman hook sám.
+**Kdy přegenerovat UKI (`sudo mkinitcpio -P`):** po každé změně
+`/etc/kernel/cmdline` a `/etc/mkinitcpio.conf*`. Aktualizace jádra/ovladačů to
+udělá pacman hook sám.
 
 ### 3. GPU (AMD + NVIDIA)
 
@@ -110,8 +115,9 @@ sudo systemctl enable --now nvidia-powerd supergfxd
 supergfxctl -m Hybrid
 ```
 
-`nvidia-persistenced` **nepovolovat** (držel by dGPU vzhůru). Podrobně, včetně ověření
-RTD3 a spouštění aplikací jen na iGPU: [docs/gpu-nvidia-amd.md](docs/gpu-nvidia-amd.md).
+`nvidia-persistenced` **nepovolovat** (držel by dGPU vzhůru). Podrobně, včetně
+ověření RTD3 a spouštění aplikací jen na iGPU:
+[docs/gpu-nvidia-amd.md](docs/gpu-nvidia-amd.md).
 
 ### 4. ASUS (asusctl, Aura, klávesnice)
 
@@ -126,11 +132,14 @@ sudo systemctl restart asusd
 sudo systemctl enable --now aura-key-watch keyd
 ```
 
-- `asusd_user_ledmodes.ron` — GA403WM chybí v upstream `aura_support.ron`, bez něj funguje jen Static.
+- `asusd_user_ledmodes.ron` — GA403WM chybí v upstream `aura_support.ron`, bez
+  něj funguje jen Static.
 - `fan_curves.ron` — vlastní křivky pro quiet/balanced/performance.
 - `aura-key-watch` — Fn+F4 cykluje RGB efekty (jádro tu klávesu ignoruje).
-- `keyd` — CapsLock: podržení = Ctrl, ťuknutí = Esc; Esc = CapsLock; F23 → Print.
-- `power-profiles-daemon` je maskovaný (`systemctl mask power-profiles-daemon`), profily řídí asusd.
+- `keyd` — CapsLock: podržení = Ctrl, ťuknutí = Esc; Esc = CapsLock; F23 →
+  Print.
+- `power-profiles-daemon` je maskovaný (`systemctl mask power-profiles-daemon`),
+  profily řídí asusd.
 
 ### 5. Ostatní systémové soubory (volitelné)
 
@@ -153,8 +162,8 @@ systemctl --user daemon-reload
 systemctl --user enable noctalia.service swayidle.service asus-profile-notify.service
 ```
 
-> **`--no-folding`** je důležité — jinak stow nalinkuje celé adresáře a aplikace by si ukládaly
-> stav do repozitáře. Existující soubory si předtím zazálohuj.
+> **`--no-folding`** je důležité — jinak stow nalinkuje celé adresáře a aplikace
+> by si ukládaly stav do repozitáře. Existující soubory si předtím zazálohuj.
 
 Spuštění session z TTY (např. v `~/.zprofile`):
 
@@ -162,39 +171,52 @@ Spuštění session z TTY (např. v `~/.zprofile`):
 if uwsm check may-start; then exec uwsm start default; fi
 ```
 
-`~/.config/uwsm/default-id` obsahuje `niri.desktop`. Proměnné prostředí: obecné v
-`uwsm/env`, specifické pro niri v `uwsm/env-niri` (výběr AMD iGPU jako render node).
+`~/.config/uwsm/default-id` obsahuje `niri.desktop`. Proměnné prostředí: obecné
+v `uwsm/env`, specifické pro niri v `uwsm/env-niri` (výběr AMD iGPU jako render
+node).
 
 **Co je kde:**
 
-- `niri/config.kdl` — vstupy (touchpad, tablet), výstupy (eDP-1 scale 1.5 + externí monitory),
-  window rules, klávesové zkratky. Barvy rámečků přicházejí z `noctalia.kdl` (generuje noctalia
-  podle tapety, `include "noctalia.kdl"`).
-- `niri/scripts/sleep_modes.sh` — **Ctrl+1…5**: denní režimy (jas panelu, DDC/CI externího
-  monitoru, teplota barev přes wl-gammarelay-rs).
-- `niri/scripts/asus-profile-*.sh` + `asus-profile-notify.service` — notifikace při změně
-  ASUS profilu (Fn+F5) přes inotify na `/sys/firmware/acpi/platform_profile`.
-- `systemd/noctalia.service` — noctalia jako user služba vázaná na `graphical-session.target`.
-- `systemd/swayidle.service` — po 10 min vypne monitory (`niri msg action power-off-monitors`).
-- `systemd/xdg-desktop-portal-*.service.d/` — portály vázané na grafickou session;
-  pro gnome portál `UnsetEnvironment=GDK_BACKEND` (jinak nefunguje ScreenCast).
-- `noctalia/settings.json` — panel, pluginy (supergfxctl, battery-threshold, polkit-agent, …),
-  lokace počasí je zástupná (`Prague`), tapety v `~/Pictures/`.
-- `qt/qt5ct.conf` — obsahuje absolutní cestu `/home/USER/...`, uprav na svůj domov.
-- `sezeni` — uloží a obnoví rozložení oken: [docs/niri-sezeni.md](docs/niri-sezeni.md).
+- `niri/config.kdl` — vstupy (touchpad, tablet), výstupy (eDP-1 scale 1.5 +
+  externí monitory), window rules, klávesové zkratky. Barvy rámečků přicházejí z
+  `noctalia.kdl` (generuje noctalia podle tapety, `include "noctalia.kdl"`).
+- `niri/scripts/sleep_modes.sh` — **Ctrl+1…5**: denní režimy (jas panelu, DDC/CI
+  externího monitoru, teplota barev přes wl-gammarelay-rs).
+- `niri/scripts/asus-profile-*.sh` + `asus-profile-notify.service` — notifikace
+  při změně ASUS profilu (Fn+F5) přes inotify na
+  `/sys/firmware/acpi/platform_profile`.
+- `systemd/noctalia.service` — noctalia jako user služba vázaná na
+  `graphical-session.target`.
+- `systemd/swayidle.service` — po 10 min vypne monitory (`niri msg action
+  power-off-monitors`).
+- `systemd/xdg-desktop-portal-*.service.d/` — portály vázané na grafickou
+  session; pro gnome portál `UnsetEnvironment=GDK_BACKEND` (jinak nefunguje
+  ScreenCast).
+- `noctalia/settings.json` — panel, pluginy (supergfxctl, battery-threshold,
+  polkit-agent, …), lokace počasí je zástupná (`Prague`), tapety v
+  `~/Pictures/`.
+- `qt/qt5ct.conf` — obsahuje absolutní cestu `/home/USER/...`, uprav na svůj
+  domov.
+- `sezeni` — uloží a obnoví rozložení oken:
+  [docs/niri-sezeni.md](docs/niri-sezeni.md).
 
-Zkratky, které stojí za zmínku: `Mod+Return` kitty, `Mod+D` fuzzel, `Mod+n` poznámky (noctalia),
-`Mod+S` Kando, `Mod+Shift+Z` / `Mod+Alt+L` zámek, `Ctrl+1…5` režimy jasu. Celý přehled:
-`Mod+/` v niri.
+Zkratky, které stojí za zmínku: `Mod+Return` kitty, `Mod+D` fuzzel, `Mod+n`
+poznámky (noctalia), `Mod+S` Kando, `Mod+Shift+Z` / `Mod+Alt+L` zámek,
+`Ctrl+1…5` režimy jasu. Celý přehled: `Mod+/` v niri.
 
 ## Dokumentace
 
-Každý návod má i anglickou verzi (`*.en.md`); `niri-displaylink.md` je jen anglicky.
+Každý návod má i anglickou verzi (`*.en.md`); `niri-displaylink.md` je jen
+anglicky.
 
-- [docs/gpu-nvidia-amd.md](docs/gpu-nvidia-amd.md) — ovladače, RTD3 workaround, iGPU-only aplikace, ověření
-- [docs/tipy-a-problemy.md](docs/tipy-a-problemy.md) — mrtvé `Mod` zkratky (Fn+Super zámek), OBS/portály, Aura klávesa, BT
-- [docs/asusctl-aura-ga403wm.md](docs/asusctl-aura-ga403wm.md) — analýza Aura podpory a HID reportu klávesy Fn+F4
-- [docs/niri-displaylink.md](docs/niri-displaylink.md) — DisplayLink dock (evdi) v niri na AMD+NVIDIA
+- [docs/gpu-nvidia-amd.md](docs/gpu-nvidia-amd.md) — ovladače, RTD3 workaround,
+  iGPU-only aplikace, ověření
+- [docs/tipy-a-problemy.md](docs/tipy-a-problemy.md) — mrtvé `Mod` zkratky
+  (Fn+Super zámek), OBS/portály, Aura klávesa, BT
+- [docs/asusctl-aura-ga403wm.md](docs/asusctl-aura-ga403wm.md) — analýza Aura
+  podpory a HID reportu klávesy Fn+F4
+- [docs/niri-displaylink.md](docs/niri-displaylink.md) — DisplayLink dock (evdi)
+  v niri na AMD+NVIDIA
 - [docs/niri-sezeni.md](docs/niri-sezeni.md) — ukládání/obnova sezení oken
 
 ## Řešení problémů (stručně)
@@ -217,5 +239,5 @@ Každý návod má i anglickou verzi (`*.en.md`); `niri-displaylink.md` je jen a
 
 ## Licence
 
-MIT — viz [LICENSE](LICENSE). Konfigurace přebírej na vlastní riziko; zejména `system/` mění
-chování jádra, bootu a hardwaru.
+MIT — viz [LICENSE](LICENSE). Konfigurace přebírej na vlastní riziko; zejména
+`system/` mění chování jádra, bootu a hardwaru.

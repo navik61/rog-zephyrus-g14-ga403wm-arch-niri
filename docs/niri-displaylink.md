@@ -2,7 +2,8 @@
 
 ## Follow-up to previous discussion
 
-niri detects the evdi device and connector correctly, but fails to create a DRM compositor for it.
+niri detects the evdi device and connector correctly, but fails to create a DRM
+compositor for it.
 
 ## System
 
@@ -26,7 +27,9 @@ renderD129 → nvidia
 
 ## What happens
 
-niri starts, selects renderD129 (nvidia) as primary render node. Later, when the dock is connected, card2 (evdi) is added. niri tries to initialize a renderer for it, fails, and the connector stays disabled.
+niri starts, selects renderD129 (nvidia) as primary render node. Later, when the
+dock is connected, card2 (evdi) is added. niri tries to initialize a renderer
+for it, fails, and the connector stays disabled.
 
 ## Relevant journal output
 
@@ -70,7 +73,10 @@ evdi: [I] (card2) Notifying display power state: off
 
 ## Root cause (my understanding)
 
-niri uses nvidia (renderD129) as primary render node. evdi is a software renderer and does not support the pixel formats that the nvidia renderer expects — hence `NoSupportedRendererFormat`. If niri used AMD (renderD128) as primary render node, evdi would likely work, as AMD supports the necessary formats.
+niri uses nvidia (renderD129) as primary render node. evdi is a software
+renderer and does not support the pixel formats that the nvidia renderer expects
+— hence `NoSupportedRendererFormat`. If niri used AMD (renderD128) as primary
+render node, evdi would likely work, as AMD supports the necessary formats.
 
 ## Tried
 
@@ -79,8 +85,11 @@ niri uses nvidia (renderD129) as primary render node. evdi is a software rendere
 - `DRI_PRIME=pci-0000_65_00_0`
 - `debug { render-drm-device "/dev/dri/card2" }` in config.kdl
 
-None of these changed the primary render node — niri still picks renderD129 (nvidia).
+None of these changed the primary render node — niri still picks renderD129
+(nvidia).
 
 ## Question
 
-Is there a way to force niri to use renderD128 (AMD iGPU) as the primary render node on a system with both AMD and NVIDIA GPUs? Or is this a case that needs to be handled differently on the niri/Smithay side?
+Is there a way to force niri to use renderD128 (AMD iGPU) as the primary render
+node on a system with both AMD and NVIDIA GPUs? Or is this a case that needs to
+be handled differently on the niri/Smithay side?

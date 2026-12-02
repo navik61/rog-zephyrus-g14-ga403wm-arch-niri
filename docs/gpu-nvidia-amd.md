@@ -2,8 +2,8 @@
 
 **Čeština** | [English](gpu-nvidia-amd.en.md)
 
-Ověřeno 2026-11-25 na: jádro `linux` 7.3.6-arch1-1, `nvidia-open-dkms` 620.73.04,
-Mesa 26.3.1, systemd-boot + UKI, kompozitor niri (uwsm).
+Ověřeno 2026-11-25 na: jádro `linux` 7.3.6-arch1-1, `nvidia-open-dkms`
+620.73.04, Mesa 26.3.1, systemd-boot + UKI, kompozitor niri (uwsm).
 
 ## Hardware
 
@@ -12,11 +12,13 @@ Mesa 26.3.1, systemd-boot + UKI, kompozitor niri (uwsm).
 | iGPU | AMD Radeon 880M/890M (Strix) | `65:00.0` | `amdgpu` |
 | dGPU | NVIDIA GeForce RTX 5060 Laptop (GB206, Blackwell) | `64:00.0` | `nvidia` (open) |
 
-- **Režim:** `Hybrid` (supergfxctl), MUX = Optimus → interní displej (`eDP-1`) je na **AMD**,
-  NVIDIA se probouzí jen na vyžádání (`prime-run`). Podsvícení řídí `amdgpu_bl1`.
-- **HDMI a jeden DP/USB-C výstup** jsou zapojené na NVIDIA (`card0-HDMI-A-1`, `DP-*`) —
-  externí monitor na nich dGPU probudí.
-- Blackwell podporuje **jen open moduly** (`nvidia-open-dkms`), proprietární `nvidia-dkms` nefunguje.
+- **Režim:** `Hybrid` (supergfxctl), MUX = Optimus → interní displej (`eDP-1`)
+  je na **AMD**, NVIDIA se probouzí jen na vyžádání (`prime-run`). Podsvícení
+  řídí `amdgpu_bl1`.
+- **HDMI a jeden DP/USB-C výstup** jsou zapojené na NVIDIA (`card0-HDMI-A-1`,
+  `DP-*`) — externí monitor na nich dGPU probudí.
+- Blackwell podporuje **jen open moduly** (`nvidia-open-dkms`), proprietární
+  `nvidia-dkms` nefunguje.
 
 ---
 
@@ -38,8 +40,8 @@ asusctl supergfxctl
 ```
 
 **Neinstalovat:**
-- `nvidia-bl-dkms` — ovladač podsvícení pro staré MacBooky. Na G14 je k ničemu a s jádrem 7.3
-  se nesestaví (chyba DKMS při každé aktualizaci jádra).
+- `nvidia-bl-dkms` — ovladač podsvícení pro staré MacBooky. Na G14 je k ničemu a
+  s jádrem 7.3 se nesestaví (chyba DKMS při každé aktualizaci jádra).
 - `nvidia-dkms` (proprietární) — nepodporuje Blackwell.
 - `xf86-video-nouveau` — `nouveau` je zablokovaný (viz níže).
 
@@ -75,11 +77,14 @@ sudo mkinitcpio -P
 options nvidia NVreg_EnableS0ixPowerManagement=1 NVreg_DynamicPowerManagement=0x02
 ```
 
-- `NVreg_DynamicPowerManagement=0x02` — jemné uspávání dGPU (RTD3), když ji nikdo nepoužívá.
-- `NVreg_EnableS0ixPowerManagement=1` — správný suspend do S0ix (modern standby).
-- **`NVreg_EnableGpuFirmware=0` nepoužívat** — open ovladač na Blackwellu GSP firmware vyžaduje
-  vždy, parametr nemá žádný účinek (jen mate). Odstraněno 2026-11-20; ověření po restartu:
-  `sudo grep EnableGpuFirmware /proc/driver/nvidia/params` (má být výchozí hodnota, ne `0`).
+- `NVreg_DynamicPowerManagement=0x02` — jemné uspávání dGPU (RTD3), když ji
+  nikdo nepoužívá.
+- `NVreg_EnableS0ixPowerManagement=1` — správný suspend do S0ix (modern
+  standby).
+- **`NVreg_EnableGpuFirmware=0` nepoužívat** — open ovladač na Blackwellu GSP
+  firmware vyžaduje vždy, parametr nemá žádný účinek (jen mate). Odstraněno
+  2026-11-20; ověření po restartu: `sudo grep EnableGpuFirmware
+  /proc/driver/nvidia/params` (má být výchozí hodnota, ne `0`).
 - `options nvidia_drm modeset=1` — nadbytečné, lze vynechat.
 
 ### `supergfxd.conf` (generuje supergfxd, neupravovat)
@@ -105,16 +110,18 @@ HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont bl
 MODULES+=(hid_asus asus_wmi asus_nb_wmi)
 ```
 
-- Moduly NVIDIA do initramfs **není potřeba přidávat** — displej je na AMD, early KMS pro NVIDIA
-  nic nepřinese (jen větší UKI a nutnost přegenerovat ho při každé aktualizaci ovladače).
+- Moduly NVIDIA do initramfs **není potřeba přidávat** — displej je na AMD,
+  early KMS pro NVIDIA nic nepřinese (jen větší UKI a nutnost přegenerovat ho
+  při každé aktualizaci ovladače).
 - Varování `Possibly missing firmware for module: 'nouveau'` je neškodné.
 
 ### Kdy přegenerovat UKI (`sudo mkinitcpio -P`)
 
-Boot je systemd-boot + UKI: `/etc/mkinitcpio.d/linux.preset` má `default_uki=` a `mkinitcpio -P`
-nevytváří samostatný initramfs, ale celý `/boot/EFI/Linux/arch-linux.efi` (jádro + initramfs +
-cmdline + splash v jednom souboru). Ve výstupu má být
-`Creating unified kernel image: '/boot/EFI/Linux/arch-linux.efi'`.
+Boot je systemd-boot + UKI: `/etc/mkinitcpio.d/linux.preset` má `default_uki=` a
+`mkinitcpio -P` nevytváří samostatný initramfs, ale celý
+`/boot/EFI/Linux/arch-linux.efi` (jádro + initramfs + cmdline + splash v jednom
+souboru). Ve výstupu má být `Creating unified kernel image:
+'/boot/EFI/Linux/arch-linux.efi'`.
 
 | Změna | Přegenerovat? |
 |---|---|
@@ -155,14 +162,15 @@ supergfxctl -m Hybrid   # iGPU + dGPU na vyžádání (doporučeno)
 
 ### Problém
 
-Na jádře 7.3+ hlásí ovladač `Runtime D3 status: Not supported` a dGPU se **nikdy neuspí**
-(~4 W navíc trvale). Příčina: od 7.3 běží kernelová vlákna v prázdném rootu (nullfs), probe
-vlákno `nv-probe` neotevře `/sys/bus/pci/devices/…/config` a ovladač RTD3 potichu vypne.
-Upstream: [NVIDIA/open-gpu-kernel-modules#1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507)
+Na jádře 7.3+ hlásí ovladač `Runtime D3 status: Not supported` a dGPU se **nikdy
+neuspí** (~4 W navíc trvale). Příčina: od 7.3 běží kernelová vlákna v prázdném
+rootu (nullfs), probe vlákno `nv-probe` neotevře `/sys/bus/pci/devices/…/config`
+a ovladač RTD3 potichu vypne. Upstream:
+[NVIDIA/open-gpu-kernel-modules#1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507)
 (oprava = PR #1512, k 2026-11-20 nezačleněná; 620.73.04 je postižená).
 
-Řešení: po bootu, **dřív než kartu kdokoli otevře**, ji odpojit a znovu připojit k ovladači
-z běžného procesu.
+Řešení: po bootu, **dřív než kartu kdokoli otevře**, ji odpojit a znovu připojit
+k ovladači z běžného procesu.
 
 ### `/usr/local/sbin/nvidia-rtd3-rebind` (`chmod 755`)
 
@@ -218,13 +226,15 @@ sudo systemctl enable nvidia-rtd3-rebind.service
 
 ### ⚠️ Poučení (co nedělat)
 
-- **Nikdy nedělat unbind, když kartu někdo drží** (prohlížeč, `nvidia-powerd`, …).
-  Zápis do `unbind` pak uvízne v jádře, proces nejde zabít a **systém nejde vypnout**
-  (pomůže jen podržet power button ~10 s). Skript to hlídá přes `fuser`.
-- **Nepoužívat `modprobe -r nvidia_drm nvidia_modeset nvidia_uvm`** — odebere i modul `nvidia`
-  a rebind pak nemá na co sáhnout.
-- Ruční test za běhu: `sudo systemctl stop nvidia-powerd`, ověřit, že `sudo lsof /dev/nvidia*`
-  je prázdné, pak `sudo /usr/local/sbin/nvidia-rtd3-rebind` a `sudo systemctl start nvidia-powerd`.
+- **Nikdy nedělat unbind, když kartu někdo drží** (prohlížeč, `nvidia-powerd`,
+  …). Zápis do `unbind` pak uvízne v jádře, proces nejde zabít a **systém nejde
+  vypnout** (pomůže jen podržet power button ~10 s). Skript to hlídá přes
+  `fuser`.
+- **Nepoužívat `modprobe -r nvidia_drm nvidia_modeset nvidia_uvm`** — odebere i
+  modul `nvidia` a rebind pak nemá na co sáhnout.
+- Ruční test za běhu: `sudo systemctl stop nvidia-powerd`, ověřit, že `sudo lsof
+  /dev/nvidia*` je prázdné, pak `sudo /usr/local/sbin/nvidia-rtd3-rebind` a
+  `sudo systemctl start nvidia-powerd`.
 
 ### Odstranění (až vyjde opravený ovladač)
 
@@ -240,9 +250,9 @@ Ponechání nevadí — skript nic nedělá, pokud karta nehlásí „Not suppor
 
 ## 7. Aplikace jen na iGPU (aby neprobouzely dGPU)
 
-GTK4 (Vulkan renderer), Firefox/Zen apod. přes glvnd/Vulkan loader otevírají **všechny**
-ovladače včetně NVIDIA → `/dev/nvidia*` je otevřené a dGPU se neuspí, i když na ní nic
-nevykreslují. Pro konkrétní aplikaci to vyřeší:
+GTK4 (Vulkan renderer), Firefox/Zen apod. přes glvnd/Vulkan loader otevírají
+**všechny** ovladače včetně NVIDIA → `/dev/nvidia*` je otevřené a dGPU se
+neuspí, i když na ní nic nevykreslují. Pro konkrétní aplikaci to vyřeší:
 
 ```bash
 export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
@@ -250,7 +260,8 @@ export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.json
 export LIBVA_DRIVER_NAME=radeonsi
 ```
 
-**Nenastavovat globálně** (environment.d, uwsm env) — rozbilo by to `prime-run` pro hry/CUDA.
+**Nenastavovat globálně** (environment.d, uwsm env) — rozbilo by to `prime-run`
+pro hry/CUDA.
 
 ### Zen Browser — `~/.local/bin/zen-browser` (má v PATH přednost před `/usr/bin`)
 
@@ -312,15 +323,18 @@ grep -oE '/[^ ]*nvidia[^ ]*' /proc/<PID>/maps | sort -u
 for c in /sys/class/drm/card?; do echo "$c -> $(basename $(readlink -f $c/device/driver))"; done
 ```
 
-Pozn.: `nvidia-smi` dGPU na chvíli probudí — po jeho spuštění chvíli počkat, než bude `suspended`.
+Pozn.: `nvidia-smi` dGPU na chvíli probudí — po jeho spuštění chvíli počkat, než
+bude `suspended`.
 
 ---
 
 ## 9. Po aktualizaci jádra / ovladače
 
-1. Zkontrolovat výstup pacmanu — `dkms` musí pro nové jádro postavit `nvidia` bez chyby.
+1. Zkontrolovat výstup pacmanu — `dkms` musí pro nové jádro postavit `nvidia`
+   bez chyby.
 2. **Restart je nutný** při změně jádra nebo ovladače NVIDIA.
 3. Po restartu spustit kontroly ze sekce 8 (hlavně RTD3).
-4. Sledovat [#1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507) —
-   jakmile nový ovladač hlásí `Enabled` i bez workaroundu (`journalctl -b -u nvidia-rtd3-rebind`
-   nic nevypíše o rebindu), workaround odstranit (sekce 6).
+4. Sledovat
+   [#1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507) —
+   jakmile nový ovladač hlásí `Enabled` i bez workaroundu (`journalctl -b -u
+   nvidia-rtd3-rebind` nic nevypíše o rebindu), workaround odstranit (sekce 6).

@@ -2,19 +2,20 @@
 
 [Čeština](README.md) | **English**
 
-A complete, tested setup of the **ASUS ROG Zephyrus G14 (2025) GA403WM** laptop on Arch Linux:
-booting via **systemd-boot + UKI**, the **niri** compositor started through **uwsm**, the
-**noctalia** shell/panel, hybrid graphics **AMD + NVIDIA (RTX 5060, Blackwell)**, ASUS tools
-(asusctl, supergfxctl, keyd) and a number of solved problems specific to this model.
+A complete, tested setup of the **ASUS ROG Zephyrus G14 (2025) GA403WM** laptop
+on Arch Linux: booting via **systemd-boot + UKI**, the **niri** compositor
+started through **uwsm**, the **noctalia** shell/panel, hybrid graphics **AMD +
+NVIDIA (RTX 5060, Blackwell)**, ASUS tools (asusctl, supergfxctl, keyd) and a
+number of solved problems specific to this model.
 
-The repo contains no personal data — placeholders (`<VAS-PARTUUID>`, `/home/USER`, …) are used
-instead and need to be replaced.
+The repo contains no personal data — placeholders (`<VAS-PARTUUID>`,
+`/home/USER`, …) are used instead and need to be replaced.
 
-> Tested 2026-11: kernel `linux` 7.3.6, `nvidia-open-dkms` 620.73, Mesa 26.3, niri 26.04,
-> noctalia 5.6, asusctl 6.5, supergfxctl 5.2.
+> Tested 2026-11: kernel `linux` 7.3.6, `nvidia-open-dkms` 620.73, Mesa 26.3,
+> niri 26.04, noctalia 5.6, asusctl 6.5, supergfxctl 5.2.
 >
-> Comments and messages in the config files and scripts are in English; all documentation
-> exists in both languages (`*.en.md`).
+> Comments and messages in the config files and scripts are in English; all
+> documentation exists in both languages (`*.en.md`).
 
 ## Hardware
 
@@ -45,6 +46,8 @@ system/            files for / (paths mirror their location on the system)
   etc/keyd/default.conf                 CapsLock = Ctrl/Esc, F23 → Print
   etc/xdg/reflector/reflector.conf
   usr/local/bin/aura-key-watch.py       working AURA key (Fn+F4)
+  usr/local/bin/home-trust              passwordless swaylock at home (router MAC)
+  etc/home-trust.conf, etc/pam.d/swaylock   trusted MAC list + PAM rule
   usr/local/sbin/nvidia-rtd3-rebind     workaround for dGPU runtime suspend on kernel 7.3+
 dotfiles/          GNU stow packages (target = ~)
   niri/            config.kdl, noctalia.kdl (colors), scripts/ (ASUS profiles, brightness modes)
@@ -61,8 +64,9 @@ docs/              detailed guides and solved problems
 
 ## Quick start
 
-> Nothing is installed automatically. Copy files from `system/` manually and deliberately —
-> they are GA403WM-specific and some (camera off, Thunderbolt auto-authorize) are a matter of taste.
+> Nothing is installed automatically. Copy files from `system/` manually and
+> deliberately — they are GA403WM-specific and some (camera off, Thunderbolt
+> auto-authorize) are a matter of taste.
 
 ### 1. Packages
 
@@ -85,8 +89,9 @@ sudo install -Dm644 system/etc/pacman.d/hooks/95-systemd-boot.hook /etc/pacman.d
 sudo mkinitcpio -P        # → Creating unified kernel image: '/boot/EFI/Linux/arch-linux.efi'
 ```
 
-systemd-boot finds the UKI in `/boot/EFI/Linux/` on its own, no `loader/entries/*.conf` needed.
-`default @saved` remembers the last selected entry.
+systemd-boot finds the UKI in `/boot/EFI/Linux/` on its own, no
+`loader/entries/*.conf` needed. `default @saved` remembers the last selected
+entry.
 
 **Kernel parameters** (`/etc/kernel/cmdline`):
 
@@ -96,8 +101,9 @@ systemd-boot finds the UKI in `/boot/EFI/Linux/` on its own, no `loader/entries/
 | `amd_pstate=active` | EPP-based CPU frequency control |
 | `nvme_core.default_ps_max_latency_us=0` | disables NVMe APST (prevents disk freezes) |
 
-**When to rebuild the UKI (`sudo mkinitcpio -P`):** after every change to `/etc/kernel/cmdline`
-and `/etc/mkinitcpio.conf*`. Kernel/driver updates trigger it automatically via pacman hook.
+**When to rebuild the UKI (`sudo mkinitcpio -P`):** after every change to
+`/etc/kernel/cmdline` and `/etc/mkinitcpio.conf*`. Kernel/driver updates trigger
+it automatically via pacman hook.
 
 ### 3. GPU (AMD + NVIDIA)
 
@@ -110,8 +116,9 @@ sudo systemctl enable --now nvidia-powerd supergfxd
 supergfxctl -m Hybrid
 ```
 
-**Do not enable** `nvidia-persistenced` (it would keep the dGPU awake). Details, including RTD3
-verification and running apps on the iGPU only: [docs/gpu-nvidia-amd.en.md](docs/gpu-nvidia-amd.en.md).
+**Do not enable** `nvidia-persistenced` (it would keep the dGPU awake). Details,
+including RTD3 verification and running apps on the iGPU only:
+[docs/gpu-nvidia-amd.en.md](docs/gpu-nvidia-amd.en.md).
 
 ### 4. ASUS (asusctl, Aura, keyboard)
 
@@ -126,11 +133,13 @@ sudo systemctl restart asusd
 sudo systemctl enable --now aura-key-watch keyd
 ```
 
-- `asusd_user_ledmodes.ron` — GA403WM is missing from upstream `aura_support.ron`; without it only Static works.
+- `asusd_user_ledmodes.ron` — GA403WM is missing from upstream
+  `aura_support.ron`; without it only Static works.
 - `fan_curves.ron` — custom curves for quiet/balanced/performance.
 - `aura-key-watch` — Fn+F4 cycles RGB effects (the kernel ignores this key).
 - `keyd` — CapsLock: hold = Ctrl, tap = Esc; Esc = CapsLock; F23 → Print.
-- `power-profiles-daemon` is masked (`systemctl mask power-profiles-daemon`), profiles are handled by asusd.
+- `power-profiles-daemon` is masked (`systemctl mask power-profiles-daemon`),
+  profiles are handled by asusd.
 
 ### 5. Other system files (optional)
 
@@ -153,8 +162,9 @@ systemctl --user daemon-reload
 systemctl --user enable noctalia.service swayidle.service asus-profile-notify.service
 ```
 
-> **`--no-folding`** matters — otherwise stow links whole directories and applications would
-> store their state inside the repository. Back up existing files first.
+> **`--no-folding`** matters — otherwise stow links whole directories and
+> applications would store their state inside the repository. Back up existing
+> files first.
 
 Starting the session from a TTY (e.g. in `~/.zprofile`):
 
@@ -162,38 +172,53 @@ Starting the session from a TTY (e.g. in `~/.zprofile`):
 if uwsm check may-start; then exec uwsm start default; fi
 ```
 
-`~/.config/uwsm/default-id` contains `niri.desktop`. Environment variables: generic ones in
-`uwsm/env`, niri-specific ones in `uwsm/env-niri` (selecting the AMD iGPU as render node).
+`~/.config/uwsm/default-id` contains `niri.desktop`. Environment variables:
+generic ones in `uwsm/env`, niri-specific ones in `uwsm/env-niri` (selecting the
+AMD iGPU as render node).
 
 **What is where:**
 
-- `niri/config.kdl` — input (touchpad, tablet), outputs (eDP-1 scale 1.5 + external monitors),
-  window rules, key bindings. Border colors come from `noctalia.kdl` (generated by noctalia
-  from the wallpaper, `include "noctalia.kdl"`).
-- `niri/scripts/sleep_modes.sh` — **Ctrl+1…5**: time-of-day modes (panel brightness, DDC/CI of
-  the external monitor, color temperature via wl-gammarelay-rs).
-- `niri/scripts/asus-profile-*.sh` + `asus-profile-notify.service` — notification when the ASUS
-  profile changes (Fn+F5) using inotify on `/sys/firmware/acpi/platform_profile`.
-- `systemd/noctalia.service` — noctalia as a user service bound to `graphical-session.target`.
-- `systemd/swayidle.service` — turns monitors off after 10 min (`niri msg action power-off-monitors`).
-- `systemd/xdg-desktop-portal-*.service.d/` — portals bound to the graphical session;
-  `UnsetEnvironment=GDK_BACKEND` for the gnome portal (otherwise ScreenCast does not work).
-- `noctalia/settings.json` — panel, plugins (supergfxctl, battery-threshold, polkit-agent, …),
-  the weather location is a placeholder (`Prague`), wallpapers in `~/Pictures/`.
-- `qt/qt5ct.conf` — contains the absolute path `/home/USER/...`, change it to your home.
-- `sezeni` — saves and restores the window layout: [docs/niri-sezeni.en.md](docs/niri-sezeni.en.md).
+- `niri/config.kdl` — input (touchpad, tablet), outputs (eDP-1 scale 1.5 +
+  external monitors), window rules, key bindings. Border colors come from
+  `noctalia.kdl` (generated by noctalia from the wallpaper, `include
+  "noctalia.kdl"`).
+- `niri/scripts/sleep_modes.sh` — **Ctrl+1…5**: time-of-day modes (panel
+  brightness, DDC/CI of the external monitor, color temperature via
+  wl-gammarelay-rs).
+- `niri/scripts/asus-profile-*.sh` + `asus-profile-notify.service` —
+  notification when the ASUS profile changes (Fn+F5) using inotify on
+  `/sys/firmware/acpi/platform_profile`.
+- `systemd/noctalia.service` — noctalia as a user service bound to
+  `graphical-session.target`.
+- `systemd/swayidle.service` — turns monitors off after 10 min (`niri msg action
+  power-off-monitors`).
+- `systemd/xdg-desktop-portal-*.service.d/` — portals bound to the graphical
+  session; `UnsetEnvironment=GDK_BACKEND` for the gnome portal (otherwise
+  ScreenCast does not work).
+- `noctalia/settings.json` — panel, plugins (supergfxctl, battery-threshold,
+  polkit-agent, …), the weather location is a placeholder (`Prague`), wallpapers
+  in `~/Pictures/`.
+- `qt/qt5ct.conf` — contains the absolute path `/home/USER/...`, change it to
+  your home.
+- `sezeni` — saves and restores the window layout:
+  [docs/niri-sezeni.en.md](docs/niri-sezeni.en.md).
 
 Notable shortcuts: `Mod+Return` kitty, `Mod+D` fuzzel, `Mod+n` notes (noctalia),
-`Mod+S` Kando, `Mod+Shift+Z` / `Mod+Alt+L` lock, `Ctrl+1…5` brightness modes. Full overview:
-`Mod+/` in niri.
+`Mod+S` Kando, `Mod+Shift+Z` / `Mod+Alt+L` lock, `Ctrl+1…5` brightness modes.
+Full overview: `Mod+/` in niri.
 
 ## Documentation
 
-- [docs/gpu-nvidia-amd.en.md](docs/gpu-nvidia-amd.en.md) — drivers, RTD3 workaround, iGPU-only apps, verification
-- [docs/tipy-a-problemy.en.md](docs/tipy-a-problemy.en.md) — dead `Mod` shortcuts (Fn+Super lock), OBS/portals, Aura key, BT
-- [docs/asusctl-aura-ga403wm.en.md](docs/asusctl-aura-ga403wm.en.md) — Aura support analysis and the Fn+F4 HID report
-- [docs/niri-displaylink.md](docs/niri-displaylink.md) — DisplayLink dock (evdi) in niri on AMD+NVIDIA
-- [docs/niri-sezeni.en.md](docs/niri-sezeni.en.md) — saving/restoring window sessions
+- [docs/gpu-nvidia-amd.en.md](docs/gpu-nvidia-amd.en.md) — drivers, RTD3
+  workaround, iGPU-only apps, verification
+- [docs/tipy-a-problemy.en.md](docs/tipy-a-problemy.en.md) — dead `Mod`
+  shortcuts (Fn+Super lock), OBS/portals, Aura key, BT
+- [docs/asusctl-aura-ga403wm.en.md](docs/asusctl-aura-ga403wm.en.md) — Aura
+  support analysis and the Fn+F4 HID report
+- [docs/niri-displaylink.md](docs/niri-displaylink.md) — DisplayLink dock (evdi)
+  in niri on AMD+NVIDIA
+- [docs/niri-sezeni.en.md](docs/niri-sezeni.en.md) — saving/restoring window
+  sessions
 
 ## Troubleshooting (short)
 
@@ -209,11 +234,12 @@ Notable shortcuts: `Mod+Return` kitty, `Mod+D` fuzzel, `Mod+n` notes (noctalia),
 
 ## Related projects
 
-- [noctalia-cs](https://github.com/navik61/noctalia-cs) — Czech translation of noctalia
+- [noctalia-cs](https://github.com/navik61/noctalia-cs) — Czech translation of
+  noctalia
 - [fzfex](https://github.com/navik61/fzfex) — fzf with previews in niri windows
 - [viim](https://github.com/navik61/viim) — transparent image viewer for niri
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Use the configuration at your own risk; `system/` in particular
-changes kernel, boot and hardware behavior.
+MIT — see [LICENSE](LICENSE). Use the configuration at your own risk; `system/`
+in particular changes kernel, boot and hardware behavior.

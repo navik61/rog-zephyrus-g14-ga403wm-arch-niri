@@ -1,0 +1,15 @@
+#!/bin/sh
+# home-trust: exit 0 if the default gateway's MAC is listed in
+# /etc/home-trust.conf (one MAC per line, '#' comments allowed).
+# Used from PAM (pam_exec) so a trusted home network skips the password prompt.
+CONF=/etc/home-trust.conf
+[ -r "$CONF" ] || exit 1
+gw=$(ip -4 route show default | awk '/default/ {print $3; exit}')
+[ -n "$gw" ] || exit 1
+mac=$(ip neigh show "$gw" | awk '{for(i=1;i<NF;i++) if($i=="lladdr") print tolower($(i+1))}' | head -n1)
+if [ -z "$mac" ]; then
+    ping -c1 -W1 "$gw" >/dev/null 2>&1
+    mac=$(ip neigh show "$gw" | awk '{for(i=1;i<NF;i++) if($i=="lladdr") print tolower($(i+1))}' | head -n1)
+fi
+[ -n "$mac" ] || exit 1
+grep -v '^[[:space:]]*#' "$CONF" | tr 'A-Z' 'a-z' | grep -qx "[[:space:]]*$mac[[:space:]]*"
