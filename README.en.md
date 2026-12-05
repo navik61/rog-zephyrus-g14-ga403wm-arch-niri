@@ -188,8 +188,9 @@ AMD iGPU as render node).
 - `niri/scripts/asus-profile-*.sh` + `asus-profile-notify.service` —
   notification when the ASUS profile changes (Fn+F5) using inotify on
   `/sys/firmware/acpi/platform_profile`.
-- `systemd/noctalia.service` — noctalia as a user service bound to
-  `graphical-session.target`.
+- `systemd/noctalia.service` — noctalia as a user service for the uwsm session
+  (`wayland-session@niri.desktop.target`); do not start it a second time from
+  `config.kdl`.
 - `systemd/swayidle.service` — turns monitors off after 10 min (`niri msg action
   power-off-monitors`).
 - `systemd/xdg-desktop-portal-*.service.d/` — portals bound to the graphical

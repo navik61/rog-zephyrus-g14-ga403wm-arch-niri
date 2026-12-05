@@ -1,13 +1,16 @@
 [Unit]
 Description=Noctalia Shell
+Documentation=https://github.com/noctalia-dev/noctalia
 PartOf=graphical-session.target
-After=graphical-session.target
-Requisite=graphical-session.target
+Before=graphical-session.target
+# uwsm: wait until the compositor has exported WAYLAND_DISPLAY etc.
+After=wayland-session-waitenv.service
 
 [Service]
-ExecStart=qs -c noctalia-shell
+Type=notify
+ExecStart=/usr/bin/noctalia
 Restart=on-failure
 RestartSec=3
 
 [Install]
-WantedBy=graphical-session.target
+WantedBy=wayland-session@niri.desktop.target

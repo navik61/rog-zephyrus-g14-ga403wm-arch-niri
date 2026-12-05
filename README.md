@@ -185,8 +185,9 @@ node).
 - `niri/scripts/asus-profile-*.sh` + `asus-profile-notify.service` — notifikace
   při změně ASUS profilu (Fn+F5) přes inotify na
   `/sys/firmware/acpi/platform_profile`.
-- `systemd/noctalia.service` — noctalia jako user služba vázaná na
-  `graphical-session.target`.
+- `systemd/noctalia.service` — noctalia jako user služba pro uwsm session
+  (`wayland-session@niri.desktop.target`); v `config.kdl` ji proto nespouštěj
+  podruhé.
 - `systemd/swayidle.service` — po 10 min vypne monitory (`niri msg action
   power-off-monitors`).
 - `systemd/xdg-desktop-portal-*.service.d/` — portály vázané na grafickou

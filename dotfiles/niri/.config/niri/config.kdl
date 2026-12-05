@@ -322,7 +322,7 @@ layout {
 
 // This line starts waybar, a commonly used bar for Wayland compositors.
 // spawn-at-startup "waybar"
-//spawn-at-startup "qs" "-c" "noctalia-shell" started via noctalia.service
+// noctalia is started by noctalia.service (systemd user unit)
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 
@@ -337,7 +337,7 @@ layout {
 spawn-at-startup "uwsm" "app" "--" "mpd"
 spawn-at-startup "uwsm" "app" "--" "udiskie"
 spawn-at-startup "uwsm" "app" "--" "mpd-mpris"
-spawn-at-startup "uwsm" "app" "--" "noctalia"
+// spawn-at-startup "uwsm" "app" "--" "noctalia" // only without noctalia.service
 // restore the saved window session (kitty, zen, notes…) – see docs/niri-sezeni.en.md
 spawn-sh-at-startup "~/.local/bin/sezeni -n"
 // spawn-at-startup "wl-gammarelay-rs"
