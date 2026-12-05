@@ -11,7 +11,7 @@ number of solved problems specific to this model.
 The repo contains no personal data — placeholders (`<VAS-PARTUUID>`,
 `/home/USER`, …) are used instead and need to be replaced.
 
-> Tested 2026-11: kernel `linux` 7.3.6, `nvidia-open-dkms` 620.73, Mesa 26.3,
+> Tested 2026-12: kernel `linux` 7.3.6, `nvidia-open-dkms` 620.85, Mesa 26.3,
 > niri 26.04, noctalia 5.6, asusctl 6.5, supergfxctl 5.2.
 >
 > Comments and messages in the config files and scripts are in English; all
@@ -48,7 +48,7 @@ system/            files for / (paths mirror their location on the system)
   usr/local/bin/aura-key-watch.py       working AURA key (Fn+F4)
   usr/local/bin/home-trust              passwordless swaylock at home (router MAC)
   etc/home-trust.conf, etc/pam.d/swaylock   trusted MAC list + PAM rule
-  usr/local/sbin/nvidia-rtd3-rebind     workaround for dGPU runtime suspend on kernel 7.3+
+  usr/local/sbin/nvidia-rtd3-rebind     dGPU suspend: kernel 7.3+ with driver < 620.85.02
 dotfiles/          GNU stow packages (target = ~)
   niri/            config.kdl, noctalia.kdl (colors), scripts/ (ASUS profiles, brightness modes)
   uwsm/            env, env-niri, default-id, uwsm-status-niri.sh
@@ -109,9 +109,7 @@ it automatically via pacman hook.
 
 ```bash
 sudo install -Dm644 system/etc/modprobe.d/nvidia.conf /etc/modprobe.d/nvidia.conf
-sudo install -Dm755 system/usr/local/sbin/nvidia-rtd3-rebind /usr/local/sbin/nvidia-rtd3-rebind
-sudo install -Dm644 system/etc/systemd/system/nvidia-rtd3-rebind.service /etc/systemd/system/
-sudo systemctl enable nvidia-suspend nvidia-hibernate nvidia-resume nvidia-rtd3-rebind
+sudo systemctl enable nvidia-suspend nvidia-hibernate nvidia-resume
 sudo systemctl enable --now nvidia-powerd supergfxd
 supergfxctl -m Hybrid
 ```
@@ -119,6 +117,15 @@ supergfxctl -m Hybrid
 **Do not enable** `nvidia-persistenced` (it would keep the dGPU awake). Details,
 including RTD3 verification and running apps on the iGPU only:
 [docs/gpu-nvidia-amd.en.md](docs/gpu-nvidia-amd.en.md).
+
+Only with a driver **older than 620.85.02** on kernel 7.3+ does the dGPU fail to
+suspend without a workaround:
+
+```bash
+sudo install -Dm755 system/usr/local/sbin/nvidia-rtd3-rebind /usr/local/sbin/nvidia-rtd3-rebind
+sudo install -Dm644 system/etc/systemd/system/nvidia-rtd3-rebind.service /etc/systemd/system/
+sudo systemctl enable nvidia-rtd3-rebind
+```
 
 ### 4. ASUS (asusctl, Aura, keyboard)
 

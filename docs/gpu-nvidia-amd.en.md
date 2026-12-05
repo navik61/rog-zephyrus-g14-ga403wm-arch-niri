@@ -2,8 +2,8 @@
 
 [Čeština](gpu-nvidia-amd.md) | **English**
 
-Verified 2026-11-25 on: kernel `linux` 7.3.6-arch1-1, `nvidia-open-dkms`
-620.73.04, Mesa 26.3.1, systemd-boot + UKI, niri compositor (uwsm).
+Verified 2026-12-05 on: kernel `linux` 7.3.6-arch1-2, `nvidia-open-dkms`
+620.85.02, Mesa 26.3.1, systemd-boot + UKI, niri compositor (uwsm).
 
 ## Hardware
 
@@ -144,7 +144,7 @@ sudo lsinitcpio /boot/EFI/Linux/arch-linux.efi | grep -E 'nvidia|modprobe.d'
 sudo systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service
 sudo systemctl enable --now nvidia-powerd.service   # Dynamic Boost
 sudo systemctl enable --now supergfxd.service
-sudo systemctl enable nvidia-rtd3-rebind.service    # see section 6
+# only with driver < 620.85.02 on kernel 7.3+: nvidia-rtd3-rebind (section 6)
 ```
 
 **Do not enable** `nvidia-persistenced` — it would keep the dGPU awake all the
@@ -161,6 +161,11 @@ supergfxctl -m Hybrid   # iGPU + dGPU on demand (recommended)
 
 ## 6. RTD3 workaround for kernel 7.3+ (temporary)
 
+> **Fixed in driver 620.85.02.** Do not install the workaround with it or newer.
+> Verified on the GA403WM on 2026-12-05: two boots without a rebind, `Runtime D3
+> status: Enabled (fine-grained)` and the dGPU reaches `suspended`. The rest of
+> this section applies to older drivers only.
+
 ### Problem
 
 On kernel 7.3+ the driver reports `Runtime D3 status: Not supported` and the
@@ -168,7 +173,7 @@ dGPU **never suspends** (~4 W extra, permanently). Cause: since 7.3 kernel
 threads run in an empty root (nullfs), the `nv-probe` probe thread cannot open
 `/sys/bus/pci/devices/…/config` and the driver silently disables RTD3. Upstream:
 [NVIDIA/open-gpu-kernel-modules#1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507)
-(fix = PR #1512, not merged as of 2026-11-20; 620.73.04 is affected).
+(closed, fixed in 620.85.02; 620.73.04 is still affected).
 
 Solution: after boot, **before anyone opens the card**, unbind it and bind it to
 the driver again from a regular process.
@@ -223,7 +228,7 @@ sudo systemctl enable nvidia-rtd3-rebind.service
   lsof /dev/nvidia*` is empty, then `sudo /usr/local/sbin/nvidia-rtd3-rebind`
   and `sudo systemctl start nvidia-powerd`.
 
-### Removal (once a fixed driver is released)
+### Removal (with driver 620.85.02 or newer)
 
 ```bash
 sudo systemctl disable nvidia-rtd3-rebind
@@ -302,7 +307,7 @@ nvidia-smi
 # RTD3 (dGPU runtime suspend)
 grep 'Runtime D3' /proc/driver/nvidia/gpus/*/power        # Enabled (fine-grained)
 cat /sys/bus/pci/devices/0000:64:00.0/power/runtime_status # suspended (when idle)
-journalctl -b -u nvidia-rtd3-rebind --no-pager            # workaround result at boot
+journalctl -b -u nvidia-rtd3-rebind --no-pager            # only with the workaround
 
 # Who keeps the dGPU awake (when idle only nvidia-powerd should be there)
 sudo lsof /dev/nvidia* /dev/dri/renderD129 2>/dev/null
@@ -325,7 +330,6 @@ before it is `suspended`.
    without errors.
 2. **A reboot is required** when the kernel or NVIDIA driver changes.
 3. After the reboot run the checks from section 8 (especially RTD3).
-4. Watch [#1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507)
-   — once a new driver reports `Enabled` even without the workaround
-   (`journalctl -b -u nvidia-rtd3-rebind` says nothing about a rebind), remove
-   the workaround (section 6).
+4. With the workaround installed: if `journalctl -b -u nvidia-rtd3-rebind`
+   shows no rebind and RTD3 is `Enabled`, the workaround is no longer needed
+   (section 6).

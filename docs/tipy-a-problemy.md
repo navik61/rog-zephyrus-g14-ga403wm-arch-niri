@@ -62,7 +62,8 @@ RainbowCycle, RainbowWave a Pulse.
 
 Viz
 [gpu-nvidia-amd.md](gpu-nvidia-amd.md#6-rtd3-workaround-pro-jádro-73-dočasné) –
-`nvidia-rtd3-rebind` + služba.
+`nvidia-rtd3-rebind` + služba. Ovladač 620.85.02 to opravuje, workaround je jen
+pro starší.
 
 ## Bluetooth vypadává
 

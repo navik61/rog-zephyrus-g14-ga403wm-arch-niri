@@ -11,7 +11,7 @@ problémů specifických pro tento model.
 Repo neobsahuje žádná osobní data — místo nich jsou zástupné hodnoty
 (`<VAS-PARTUUID>`, `/home/USER`, …), které je potřeba nahradit.
 
-> Ověřeno 2026-11: jádro `linux` 7.3.6, `nvidia-open-dkms` 620.73, Mesa 26.3,
+> Ověřeno 2026-12: jádro `linux` 7.3.6, `nvidia-open-dkms` 620.85, Mesa 26.3,
 > niri 26.04, noctalia 5.6, asusctl 6.5, supergfxctl 5.2.
 >
 > Komentáře a hlášky v konfiguracích a skriptech jsou anglicky (kvůli
@@ -48,7 +48,7 @@ system/            soubory pro / (cesty zrcadlí umístění v systému)
   usr/local/bin/aura-key-watch.py       funkční klávesa AURA (Fn+F4)
   usr/local/bin/home-trust              doma (MAC routeru) swaylock bez hesla
   etc/home-trust.conf, etc/pam.d/swaylock   seznam důvěryhodných MAC + PAM pravidlo
-  usr/local/sbin/nvidia-rtd3-rebind     workaround uspávání dGPU na jádře 7.3+
+  usr/local/sbin/nvidia-rtd3-rebind     uspávání dGPU: jádro 7.3+ s ovladačem < 620.85.02
 dotfiles/          balíčky pro GNU stow (cíl = ~)
   niri/            config.kdl, noctalia.kdl (barvy), scripts/ (ASUS profily, denní režimy jasu)
   uwsm/            env, env-niri, default-id, uwsm-status-niri.sh
@@ -108,9 +108,7 @@ udělá pacman hook sám.
 
 ```bash
 sudo install -Dm644 system/etc/modprobe.d/nvidia.conf /etc/modprobe.d/nvidia.conf
-sudo install -Dm755 system/usr/local/sbin/nvidia-rtd3-rebind /usr/local/sbin/nvidia-rtd3-rebind
-sudo install -Dm644 system/etc/systemd/system/nvidia-rtd3-rebind.service /etc/systemd/system/
-sudo systemctl enable nvidia-suspend nvidia-hibernate nvidia-resume nvidia-rtd3-rebind
+sudo systemctl enable nvidia-suspend nvidia-hibernate nvidia-resume
 sudo systemctl enable --now nvidia-powerd supergfxd
 supergfxctl -m Hybrid
 ```
@@ -118,6 +116,15 @@ supergfxctl -m Hybrid
 `nvidia-persistenced` **nepovolovat** (držel by dGPU vzhůru). Podrobně, včetně
 ověření RTD3 a spouštění aplikací jen na iGPU:
 [docs/gpu-nvidia-amd.md](docs/gpu-nvidia-amd.md).
+
+Jen s ovladačem **starším než 620.85.02** na jádře 7.3+ se dGPU bez workaroundu
+neuspí:
+
+```bash
+sudo install -Dm755 system/usr/local/sbin/nvidia-rtd3-rebind /usr/local/sbin/nvidia-rtd3-rebind
+sudo install -Dm644 system/etc/systemd/system/nvidia-rtd3-rebind.service /etc/systemd/system/
+sudo systemctl enable nvidia-rtd3-rebind
+```
 
 ### 4. ASUS (asusctl, Aura, klávesnice)
 

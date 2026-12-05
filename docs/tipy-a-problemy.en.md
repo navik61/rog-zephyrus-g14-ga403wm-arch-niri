@@ -62,7 +62,8 @@ RainbowCycle, RainbowWave and Pulse.
 
 See
 [gpu-nvidia-amd.en.md](gpu-nvidia-amd.en.md#6-rtd3-workaround-for-kernel-73-temporary)
-– `nvidia-rtd3-rebind` + service.
+– `nvidia-rtd3-rebind` + service. Driver 620.85.02 fixes this; the workaround is
+only for older ones.
 
 ## Bluetooth drops out
 

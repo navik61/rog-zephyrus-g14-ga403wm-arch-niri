@@ -2,8 +2,8 @@
 
 **Čeština** | [English](gpu-nvidia-amd.en.md)
 
-Ověřeno 2026-11-25 na: jádro `linux` 7.3.6-arch1-1, `nvidia-open-dkms`
-620.73.04, Mesa 26.3.1, systemd-boot + UKI, kompozitor niri (uwsm).
+Ověřeno 2026-12-05 na: jádro `linux` 7.3.6-arch1-2, `nvidia-open-dkms`
+620.85.02, Mesa 26.3.1, systemd-boot + UKI, kompozitor niri (uwsm).
 
 ## Hardware
 
@@ -144,7 +144,7 @@ sudo lsinitcpio /boot/EFI/Linux/arch-linux.efi | grep -E 'nvidia|modprobe.d'
 sudo systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service
 sudo systemctl enable --now nvidia-powerd.service   # Dynamic Boost
 sudo systemctl enable --now supergfxd.service
-sudo systemctl enable nvidia-rtd3-rebind.service    # viz sekce 6
+# jen s ovladačem < 620.85.02 na jádře 7.3+: nvidia-rtd3-rebind (sekce 6)
 ```
 
 `nvidia-persistenced` **nepovolovat** — držel by dGPU stále vzhůru.
@@ -160,6 +160,11 @@ supergfxctl -m Hybrid   # iGPU + dGPU na vyžádání (doporučeno)
 
 ## 6. RTD3 workaround pro jádro 7.3+ (dočasné)
 
+> **Opraveno v ovladači 620.85.02.** S ním a novějším workaround neinstaluj. Na
+> GA403WM ověřeno 2026-12-05: dva starty bez rebindu, `Runtime D3 status:
+> Enabled (fine-grained)` a dGPU přechází do `suspended`. Zbytek sekce platí jen
+> pro starší ovladače.
+
 ### Problém
 
 Na jádře 7.3+ hlásí ovladač `Runtime D3 status: Not supported` a dGPU se **nikdy
@@ -167,7 +172,7 @@ neuspí** (~4 W navíc trvale). Příčina: od 7.3 běží kernelová vlákna v 
 rootu (nullfs), probe vlákno `nv-probe` neotevře `/sys/bus/pci/devices/…/config`
 a ovladač RTD3 potichu vypne. Upstream:
 [NVIDIA/open-gpu-kernel-modules#1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507)
-(oprava = PR #1512, k 2026-11-20 nezačleněná; 620.73.04 je postižená).
+(uzavřeno, opraveno v 620.85.02; 620.73.04 je ještě postižená).
 
 Řešení: po bootu, **dřív než kartu kdokoli otevře**, ji odpojit a znovu připojit
 k ovladači z běžného procesu.
@@ -236,7 +241,7 @@ sudo systemctl enable nvidia-rtd3-rebind.service
   /dev/nvidia*` je prázdné, pak `sudo /usr/local/sbin/nvidia-rtd3-rebind` a
   `sudo systemctl start nvidia-powerd`.
 
-### Odstranění (až vyjde opravený ovladač)
+### Odstranění (s ovladačem 620.85.02 a novějším)
 
 ```bash
 sudo systemctl disable nvidia-rtd3-rebind
@@ -311,7 +316,7 @@ nvidia-smi
 # RTD3 (uspávání dGPU)
 grep 'Runtime D3' /proc/driver/nvidia/gpus/*/power        # Enabled (fine-grained)
 cat /sys/bus/pci/devices/0000:64:00.0/power/runtime_status # suspended (v klidu)
-journalctl -b -u nvidia-rtd3-rebind --no-pager            # výsledek workaroundu při bootu
+journalctl -b -u nvidia-rtd3-rebind --no-pager            # jen s workaroundem
 
 # Kdo drží dGPU vzhůru (v klidu má být jen nvidia-powerd)
 sudo lsof /dev/nvidia* /dev/dri/renderD129 2>/dev/null
@@ -334,7 +339,6 @@ bude `suspended`.
    bez chyby.
 2. **Restart je nutný** při změně jádra nebo ovladače NVIDIA.
 3. Po restartu spustit kontroly ze sekce 8 (hlavně RTD3).
-4. Sledovat
-   [#1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507) —
-   jakmile nový ovladač hlásí `Enabled` i bez workaroundu (`journalctl -b -u
-   nvidia-rtd3-rebind` nic nevypíše o rebindu), workaround odstranit (sekce 6).
+4. S nainstalovaným workaroundem: pokud `journalctl -b -u nvidia-rtd3-rebind`
+   nevypíše žádný rebind a RTD3 je `Enabled`, workaround už není potřeba
+   (sekce 6).
