@@ -21,6 +21,13 @@ that file; the model descriptions were added by hand (approximate).
   [asusctl-aura-ga403wm.en.md](asusctl-aura-ga403wm.en.md)) the override can
   be removed; after each asusctl update re-run
   `grep -c GA403WM /usr/share/asusd/aura_support.ron`.
+- **Single zone, no per-key** (verified 2026-12-06 on ITE 19b6): the GA403WM
+  keyboard lights the whole surface in one colour. `asusctl aura effect …
+  --zone 1..4` fails with `NotSupported` (entry has `basic_zones: []`); raw
+  `5d b3` zone writes to `/dev/aura-hidraw` are ignored by the controller
+  (whole keyboard one colour). Per-key `5d bc` was tried with a guessed
+  packet format only → keyboard went dark, neither confirmed nor ruled out.
+  Use effects without `--zone`; `rainbow-cycle` requires `--speed`.
 - Check that the override was loaded: `journalctl -b -u asusd | grep -i aura`
 
 ## What the entry fields mean

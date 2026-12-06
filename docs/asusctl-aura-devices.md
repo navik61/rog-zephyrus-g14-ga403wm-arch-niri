@@ -21,6 +21,13 @@ tohoto souboru; popisy modelů jsou doplněné ručně (orientační).
   [asusctl-aura-ga403wm.md](asusctl-aura-ga403wm.md)) lze
   override smazat; po každé aktualizaci asusctl stačí znovu spustit
   `grep -c GA403WM /usr/share/asusd/aura_support.ron`.
+- **Jedna zóna, bez per-key** (ověřeno 2026-12-06 na ITE 19b6): klávesnice
+  GA403WM podsvěcuje celou plochu jednou barvou. `asusctl aura effect …
+  --zone 1..4` končí `NotSupported` (záznam má `basic_zones: []`); surový
+  zápis zón `5d b3` na `/dev/aura-hidraw` řadič ignoruje (celá klávesnice
+  jedné barvy). Per-key `5d bc` zkoušen jen odhadem formátu paketů →
+  klávesnice zhasla, nepotvrzeno ani vyvráceno. Používejte efekty bez
+  `--zone`; `rainbow-cycle` vyžaduje `--speed`.
 - Kontrola, že se override načetl:
   `journalctl -b -u asusd | grep -i aura`
 
