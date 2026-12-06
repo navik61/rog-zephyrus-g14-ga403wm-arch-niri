@@ -28,6 +28,10 @@ that file; the model descriptions were added by hand (approximate).
   (whole keyboard one colour). Per-key `5d bc` was tried with a guessed
   packet format only → keyboard went dark, neither confirmed nor ruled out.
   Use effects without `--zone`; `rainbow-cycle` requires `--speed`.
+- **`rainbow-wave` does not animate** (verified 2026-12-06): `asusd`
+  accepts it, but the keyboard stays static yellow-green for all directions
+  and speeds. Use `rainbow-cycle --speed med`. The wave probably needs
+  several zones; cause not verified.
 - Check that the override was loaded: `journalctl -b -u asusd | grep -i aura`
 
 ## What the entry fields mean

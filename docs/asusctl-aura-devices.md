@@ -28,6 +28,10 @@ tohoto souboru; popisy modelů jsou doplněné ručně (orientační).
   jedné barvy). Per-key `5d bc` zkoušen jen odhadem formátu paketů →
   klávesnice zhasla, nepotvrzeno ani vyvráceno. Používejte efekty bez
   `--zone`; `rainbow-cycle` vyžaduje `--speed`.
+- **`rainbow-wave` se nehýbe** (ověřeno 2026-12-06): `asusd` ho přijme,
+  ale klávesnice zůstane statická žlutozelená při všech směrech a rychlostech.
+  Použijte `rainbow-cycle --speed med`. Vlna patrně potřebuje víc zón;
+  příčina neověřena.
 - Kontrola, že se override načetl:
   `journalctl -b -u asusd | grep -i aura`
 
