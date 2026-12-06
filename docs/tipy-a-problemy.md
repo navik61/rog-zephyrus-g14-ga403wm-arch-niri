@@ -50,7 +50,7 @@ jádro (`hid-asus`) nezpracovává. Řeší to `aura-key-watch.py` +
 `aura-key-watch.service` + udev pravidlo `99-aura-hidraw.rules` (stabilní
 `/dev/aura-hidraw`). Na stisk spustí `asusctl aura effect --next-mode`. Detaily
 a návrh upstream opravy:
-[asusctl-aura-ga403wm.md](asusctl-aura-ga403wm.md).
+[asusctl-aura-ga403wm](https://github.com/navik61/asusctl-aura-ga403wm).
 
 ## asusd zná jen „Static“ RGB efekt
 

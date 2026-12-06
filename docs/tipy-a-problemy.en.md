@@ -50,7 +50,7 @@ kernel (`hid-asus`) does not handle. This is solved by `aura-key-watch.py` +
 `aura-key-watch.service` + the udev rule `99-aura-hidraw.rules` (stable
 `/dev/aura-hidraw`). On key press it runs `asusctl aura effect --next-mode`.
 Details and a proposed upstream fix:
-[asusctl-aura-ga403wm.en.md](asusctl-aura-ga403wm.en.md).
+[asusctl-aura-ga403wm](https://github.com/navik61/asusctl-aura-ga403wm).
 
 ## asusd only knows the "Static" RGB effect
 

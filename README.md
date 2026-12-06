@@ -221,10 +221,6 @@ anglicky.
   iGPU-only aplikace, ověření
 - [docs/tipy-a-problemy.md](docs/tipy-a-problemy.md) — mrtvé `Mod` zkratky
   (Fn+Super zámek), OBS/portály, Aura klávesa, BT
-- [docs/asusctl-aura-ga403wm.md](docs/asusctl-aura-ga403wm.md) — analýza Aura
-  podpory a HID reportu klávesy Fn+F4
-- [docs/asusctl-aura-devices.md](docs/asusctl-aura-devices.md) — přehled
-  zařízení v `aura_support.ron` a příkazy `asusctl aura`
 - [docs/niri-displaylink.md](docs/niri-displaylink.md) — DisplayLink dock (evdi)
   v niri na AMD+NVIDIA
 - [docs/niri-sezeni.md](docs/niri-sezeni.md) — ukládání/obnova sezení oken
