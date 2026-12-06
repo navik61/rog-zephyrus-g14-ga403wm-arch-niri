@@ -223,6 +223,8 @@ Full overview: `Mod+/` in niri.
   shortcuts (Fn+Super lock), OBS/portals, Aura key, BT
 - [docs/asusctl-aura-ga403wm.en.md](docs/asusctl-aura-ga403wm.en.md) — Aura
   support analysis and the Fn+F4 HID report
+- [docs/asusctl-aura-devices.en.md](docs/asusctl-aura-devices.en.md) — devices
+  in `aura_support.ron` and `asusctl aura` commands
 - [docs/niri-displaylink.md](docs/niri-displaylink.md) — DisplayLink dock (evdi)
   in niri on AMD+NVIDIA
 - [docs/niri-sezeni.en.md](docs/niri-sezeni.en.md) — saving/restoring window
